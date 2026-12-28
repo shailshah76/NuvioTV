@@ -52,17 +52,29 @@ def wait(s, t=30):
     return False
 def goto(s, tries=40, exact=False):
     """Steers the remote towards the item showing s."""
-    for _ in range(tries):
+    for it in range(tries):
         ns = nodes(); f = [x for x in ns if x["f"]]; m = lambda x: (s == (x["t"] or x["d"])) if exact else (s in x["t"] or s in x["d"])
         if any(m(x) and x["inf"] for x in ns): return True
         tg = [x for x in ns if m(x)]
         if not f: key(D); continue
-        if not tg: key(D); continue
+        if not tg: key(D if it < tries // 2 else U, gap=.15); continue
         fb, tb = f[-1]["b"], tg[0]["b"]; fx, fy, tx, ty = (fb[0]+fb[2])/2, (fb[1]+fb[3])/2, (tb[0]+tb[2])/2, (tb[1]+tb[3])/2
         if tb[1] >= fb[3] - 5: key(D)
         elif tb[3] <= fb[1] + 5: key(U)
         elif tx > fx: key(R)
         else: key(L)
+    return False
+def num(s):
+    for c in str(s): key(f"KEYCODE_{c}", gap=.15)
+def isf(*names, ns=None):
+    f = focused(ns).split(" | "); return any(x in f for x in names)
+def totop():
+    for _ in range(12):
+        f = focused().split(" | ")
+        if "1" in f: return True
+        for _ in range(12): key(U, gap=.05)
+        if isf("Edit channels"): key(D); 
+        if not re.match(r"\\d+$", focused().split(" | ")[0]): key(R)
     return False
 def check(name, ok, info=""):
     results.append((name, bool(ok))); log("PASS" if ok else "FAIL", name, info)
