@@ -127,7 +127,8 @@ private fun OptionButton(text: String, modifier: Modifier = Modifier, onClick: (
         colors = ButtonDefaults.colors(
             containerColor = NuvioTheme.colors.BackgroundCard,
             contentColor = NuvioTheme.colors.TextPrimary
-        )
+        ),
+        scale = ButtonDefaults.scale(focusedScale = 1f)
     ) {
         Text(text)
     }

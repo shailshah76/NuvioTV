@@ -87,7 +87,8 @@ fun LiveTvWatchScreen(
     var optionsFor by remember { mutableStateOf<Pair<LineupChannel, Int>?>(null) }
     var bannerRequests by remember { mutableIntStateOf(0) }
     var bannerVisible by remember { mutableStateOf(true) }
-    val selectPress = remember { SelectPress() }
+    val selectPress = remember { KeyPress() }
+    val backPress = remember { KeyPress() }
     val previousKey = if (isRtlLayout()) AndroidKeyEvent.KEYCODE_DPAD_RIGHT else AndroidKeyEvent.KEYCODE_DPAD_LEFT
 
     val failed = playback == LivePlayback.Failed
@@ -112,7 +113,10 @@ fun LiveTvWatchScreen(
         if (!failed && !listOpen && optionsFor == null) rootRequester.requestFocusAfterFrames(frames = 1)
     }
 
-    BackHandler { if (listOpen) listOpen = false else onBackPress() }
+    fun goBack() {
+        if (listOpen) listOpen = false else onBackPress()
+    }
+    BackHandler(onBack = ::goBack)
 
     fun openOptions() {
         currentItem?.let { optionsFor = it to -1 }
@@ -139,6 +143,12 @@ fun LiveTvWatchScreen(
                     }
                     AndroidKeyEvent.KEYCODE_CHANNEL_DOWN -> {
                         if (isDown) viewModel.step(-1)
+                        return@onPreviewKeyEvent true
+                    }
+                    // Handled here because Compose would first use Back to move focus out of the
+                    // list to the picture around it, and the viewer would have to press it twice.
+                    AndroidKeyEvent.KEYCODE_BACK, AndroidKeyEvent.KEYCODE_ESCAPE -> {
+                        backPress.onKey(native, onPress = ::goBack)
                         return@onPreviewKeyEvent true
                     }
                     AndroidKeyEvent.KEYCODE_LAST_CHANNEL -> {
@@ -269,15 +279,15 @@ fun LiveTvWatchScreen(
     }
 }
 
-/** Tells a press of OK from a hold. A release with no press before it belongs to another screen. */
-private class SelectPress {
+/** Tells a press of a key from a hold. A release with no press before it belongs to another screen. */
+private class KeyPress {
     private var isPressed = false
 
-    fun onKey(event: AndroidKeyEvent, onPress: () -> Unit, onLongPress: () -> Unit) {
+    fun onKey(event: AndroidKeyEvent, onPress: () -> Unit, onLongPress: (() -> Unit)? = null) {
         when (event.action) {
             AndroidKeyEvent.ACTION_DOWN -> when {
                 event.repeatCount == 0 -> isPressed = true
-                isPressed && event.isLongPress || isPressed && event.repeatCount >= LONG_PRESS_REPEATS -> {
+                onLongPress != null && isPressed && (event.isLongPress || event.repeatCount >= LONG_PRESS_REPEATS) -> {
                     isPressed = false
                     onLongPress()
                 }

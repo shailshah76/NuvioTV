@@ -117,6 +117,7 @@ private fun LiveTvGuide(
     val typedNumber by viewModel.typedNumber.collectAsStateWithLifecycle()
     val listFocus = remember { ChannelListFocus() }
     val listRequester = remember { FocusRequester() }
+    val groupsRequester = remember { FocusRequester() }
     val headerRequester = remember { FocusRequester() }
     var optionsFor by remember { mutableStateOf<Pair<LineupChannel, Int>?>(null) }
     // Until the viewer presses something, focus follows the channels as they arrive.
@@ -199,10 +200,12 @@ private fun LiveTvGuide(
                 onSelect = viewModel::selectGroup,
                 onEnter = { groupId ->
                     viewModel.selectGroup(groupId)
-                    listFocus.target = ChannelListFocus.Target.Channel(current?.key, groupId)
+                    // An empty group has no row to go to, so focus stays on its name.
+                    if (uiState.lineup.channelsIn(groupId).isNotEmpty()) {
+                        listFocus.target = ChannelListFocus.Target.Channel(current?.key, groupId)
+                    }
                 },
-                // Lines the names up with the header while their pills reach out past it.
-                modifier = Modifier.width(172.dp).fillMaxHeight()
+                modifier = Modifier.width(172.dp).fillMaxHeight().focusRequester(groupsRequester)
             )
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -261,11 +264,11 @@ private fun LiveTvGuide(
         )
     }
 
-    // The list the options were opened from can empty out, leaving no row to go back to.
-    LaunchedEffect(uiState.channels.isEmpty(), autoFocus) {
-        if (!autoFocus && uiState.channels.isEmpty()) {
+    // Taking away the last channel of a group leaves no row to go back to.
+    LaunchedEffect(uiState.channels.isEmpty()) {
+        if (uiState.channels.isEmpty() && listFocus.target is ChannelListFocus.Target.Replacing) {
             listFocus.target = null
-            headerRequester.requestFocusAfterFrames()
+            groupsRequester.requestFocusAfterFrames()
         }
     }
 }
