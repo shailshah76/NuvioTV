@@ -1,0 +1,63 @@
+name: Live TV CI
+on:
+  push:
+    branches: [live-tv-ci]
+permissions:
+  contents: write
+concurrency:
+  group: live-tv-ci
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - id: apk
+        uses: actions/cache@v4
+        with:
+          path: apk
+          key: apk-${{ hashFiles('app/**', 'gradle/**', '*.kts') }}
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ github.run_id }}
+          restore-keys: gradle-
+      - name: Build
+        if: steps.apk.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p out apk; touch local.properties local.dev.properties
+          keytool -genkeypair -keystore "$RUNNER_TEMP/k.jks" -storepass android -alias androiddebugkey -keypass android -dname "CN=x" -keyalg RSA -keysize 2048 -validity 10000 2>/dev/null
+          export NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/k.jks NUVIO_RELEASE_KEY_ALIAS=androiddebugkey NUVIO_RELEASE_KEY_PASSWORD=android NUVIO_RELEASE_STORE_PASSWORD=android
+          python3 native/usenet/scripts/fetch_prebuilts.py > out/prebuilts.txt 2>&1
+          set -o pipefail
+          ./gradlew --build-cache --continue :app:testFullDebugUnitTest $(cat ci/tests.txt) :app:assembleFullDebug 2>&1 | tee build.log | grep -E "^e: |^w: .*livetv|FAILED|BUILD|Test.*>|tests completed|What went wrong" | tee out/build.txt || { tail -c 20000 build.log > out/build-tail.txt; cp -r app/build/reports/tests out/reports 2>/dev/null; exit 1; }
+          cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk apk/
+      - name: Prepare test media
+        run: |
+          mkdir -p out srv; sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick fonts-dejavu-core python3-pil > /dev/null
+          bash ci/media.sh $PWD/srv; (python3 ci/fake_addon.py $PWD/srv > out/server.txt 2>&1 &) ; sleep 12; curl -s localhost:7000/hls/1/index.m3u8 | head -5
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          script: adb install -g apk/app-full-universal-debug.apk && timeout 2400 python3 ci/test.py
+      - name: Save results
+        if: always()
+        run: |
+          mkdir -p out; tail -c 200000 out/server.txt > out/s.txt 2>/dev/null; mv out/s.txt out/server.txt 2>/dev/null || true
+          mkdir /tmp/r; cp -r out /tmp/r/; cd /tmp/r; git init -q -b ci-results; git config user.name ci; git config user.email ci@localhost
+          echo "${{ github.sha }} ${{ job.status }}" > status.txt; git add -A; git commit -q -m "Run ${{ github.run_number }}"
+          git push -q -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} ci-results
