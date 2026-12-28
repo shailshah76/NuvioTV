@@ -167,7 +167,7 @@ class LiveTvRepository internal constructor(
     }
 
     private suspend fun fetchPage(request: LiveTvRequest, skip: Int) =
-        withTimeoutOrNull(REQUEST_TIMEOUT_MS) {
+        answerOrNull {
             catalogRepository.getCatalog(
                 addonBaseUrl = request.addon.baseUrl,
                 addonId = request.addon.id,
@@ -188,29 +188,33 @@ class LiveTvRepository internal constructor(
             .filter { it.supportsStreamResource(channel.type, channel.id) }
             .sortedByDescending { (if (it.id == channel.addonId) 1 else 0) + (if (it.baseUrl == channel.addonBaseUrl) 1 else 0) }
         for (addon in addons) {
-            val result = withTimeoutOrNull(REQUEST_TIMEOUT_MS) {
+            val result = answerOrNull {
                 streamRepository.getStreamsFromAddon(addon, channel.type, channel.id)
             }
             val streams = (result as? NetworkResult.Success)?.data.orEmpty().toLiveStreams()
             if (streams.isNotEmpty()) return streams
         }
         // Some add-ons put the stream inside the channel's details; the full search reads those.
-        return try {
-            withTimeoutOrNull(REQUEST_TIMEOUT_MS) {
-                streamRepository.getStreamsFromAllAddons(channel.type, channel.id, contentId = channel.id)
-                    .mapNotNull { result ->
-                        (result as? NetworkResult.Success)?.data?.flatMap { it.streams }?.toLiveStreams()
-                            ?.takeIf { it.isNotEmpty() }
-                    }
-                    .firstOrNull()
-            }.orEmpty()
+        return answerOrNull {
+            streamRepository.getStreamsFromAllAddons(channel.type, channel.id, contentId = channel.id)
+                .mapNotNull { result ->
+                    (result as? NetworkResult.Success)?.data?.flatMap { it.streams }?.toLiveStreams()
+                        ?.takeIf { it.isNotEmpty() }
+                }
+                .firstOrNull()
+        }.orEmpty()
+    }
+
+    /** Null when an add-on is too slow or its answer cannot be read, so one bad add-on stops nothing else. */
+    private suspend fun <T> answerOrNull(request: suspend () -> T): T? =
+        try {
+            withTimeoutOrNull(REQUEST_TIMEOUT_MS) { request() }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            Log.w(TAG, "Stream search failed for a live channel: ${error.javaClass.simpleName}")
-            emptyList()
+            Log.w(TAG, "Live TV request failed: ${error.javaClass.simpleName}")
+            null
         }
-    }
 
     private fun LiveTvRequest.identity() = listOf(addon.baseUrl, addon.displayName, source.key, source.name, extraArgs)
 
