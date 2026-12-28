@@ -1,0 +1,2 @@
+Filesystem     1K-blocks   Used Available Use% Mounted on
+/dev/block/vdc   6094400 697744   5254444  12% /storage/emulated/0/Android/obb

@@ -1,0 +1,149 @@
+19:39:07 [shot] out/01-first.jpg
+19:39:09 setup 0 ['Nuvio', 'Watch your library, anywhere', 'Scan the QR code or enter the short code in your browser.', 'QR unavailable. Refresh to retry.', 'By signing up / logging in, I agree to the', 'Terms', 'An unexpected error occurred.', 'Continue without account', 'Refresh QR', 'Server options'] FOCUS Refresh QR
+19:39:21 setup 1 ['Choose your Nuvio experience', 'Start simple or unlock every customization. You can switch anytime.', 'Advanced', 'Full settings, layout controls, catalog order, collections, plug-ins, and diagnostics.', 'Essential', 'Focused setup, add-ons, playback basics, Trakt, and account settings.'] FOCUS Essential | Focused setup, add-ons, playback basics, Trakt, and account settings.
+19:39:39 setup 2 ['Ray Gunn', 'Movie • Animation', '2h', 'December 18, 2026', 'IMDb', '7.5', 'In Metropia, a gigantic city in an alternate future, private eye Raymond Gunn is drawn into a case involving aliens, murder and a multimedia star named Venus Nova.', 'Popular - Movie', 'Dune', 'En nombre de otro', 'Dune: Part Two', 'You Can See Everything', 'I Play Rocky', 'The Odyssey', 'Ray Gunn', 'Popular - Series', 'Harry Potter', 'Dexter: Resurrection', 'Nocturne', 'From', 'Emily in Paris', 'Black Clover', 'Frisco King', 'Home', 'Search', 'Library', 'Calendar', 'Settings'] FOCUS Ray Gunn
+19:39:48 [shot] out/02-home.jpg
+19:39:50 [shot] out/03-sidebar.jpg
+19:40:22 [shot] out/04-discovery.jpg
+19:40:24 ['Appearance', 'Layout', 'Content & Discovery', 'Playback', 'Integrations', 'Tracking', 'Content & Discovery', 'Add-ons, plugins, catalogs, and discovery sources', 'Sources', 'Media servers', 'Connect Jellyfin, Emby, Plex or Silo to browse and play your own library.', 'Plugins', 'Manage repositories and stream providers', 'Addons', 'Install, remove, and order your add-ons', 'Home', 'Reorder home catalogs', 'Controls catalog and collection row order on Home (Classic + Modern + Grid)', 'Home', 'Search', 'Library', 'Calendar', 'Settings']
+19:40:33 addons ['Addons', 'Install addon', 'Install', 'https://example.com', 'Manage from phone', 'Scan a QR code to manage addons, catalogs, and collections from your phone', 'Refresh Addons', 'Pull latest addon changes for current profile', 'Installed', 'Cinemeta', 'v3.0.14', 'Enable Cinemeta', 'Reorder', 'Delete', 'The official addon for movie and series catalogs'] FOCUS https://example.com
+19:40:41 [shot] out/05-addon-url.jpg
+19:40:46 PASS addon installs 
+19:40:46 [shot] out/06-addon-installed.jpg
+19:40:46 ===== guide
+19:40:52 PASS Live TV is in the sidebar 
+19:40:53 [shot] out/07-sidebar-live.jpg
+19:41:23 ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', '2', 'Sport Central', '3', 'Wild Planet', '4', 'Dead Channel', '5', 'Second Time Lucky', '6', 'No Streams TV', '7', 'No Extension TV', '8', 'Pure Shopping', '1', 'City News 24', 'Press OK on a channel to watch it.', 'Home', 'Live TV', 'Search', 'Library', 'Calendar', 'Settings'] FOCUS 1 | City News 24
+19:41:24 [shot] out/08-guide.jpg
+19:41:24 PASS guide lists channels 
+19:41:24 PASS first channel has focus 1 | City News 24
+19:41:24 PASS groups come from add-on 
+19:41:24 PASS hint before anything was watched 
+19:41:27 PASS left goes to groups All
+19:41:27 [shot] out/09-groups.jpg
+19:41:30 PASS empty favorites keeps focus Favorites
+19:41:31 [shot] out/10-favorites-empty.jpg
+19:41:36 PASS right on an empty group stays Favorites
+19:41:40 PASS USA group ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', 'USA']
+19:41:40 [shot] out/11-group-usa.jpg
+19:41:43 PASS right enters the list 131 | USA Channel 1
+19:41:46 PASS back to the same group USA
+19:41:49 fast 3 | Wild Planet ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', '15', 'India Channel 15']
+19:41:49 PASS quick right after down keeps focus in list 3 | Wild Planet
+19:41:56 PASS top group is All or header Edit channels
+19:42:10 PASS list start 1 | City News 24
+19:42:19 [shot] out/12-scrolled.jpg
+19:42:19 PASS scrolling keeps focus 31 | India Channel 31
+19:42:26 PASS focus after repeat 37 | India Channel 37
+19:42:26 ===== watch
+19:42:55 PASS back at the top 1 | City News 24
+19:43:03 [shot] out/13-watch-1.jpg
+19:43:03 PASS stream 1 or 2 fetched 
+19:43:03 
+19:43:06 [shot] out/14-watch-up-banner.jpg
+19:43:08 ['2', 'Sport Central', 'Live sport and highlights', 'Sports', '3', 'Wild Planet', '1', 'City News 24']
+19:43:08 PASS up goes to channel 2 ['2', 'Sport Central', 'Live sport and highlights', 'Sports', '3', 'Wild Planet', '1', 'City News 24']
+19:43:15 [shot] out/15-watch-2.jpg
+19:43:19 PASS banner hides []
+19:43:23 PASS down goes back 
+19:43:31 PASS CH+ 
+19:43:40 [shot] out/16-list.jpg
+19:43:40 PASS OK opens the list on the current channel 2 | Sport Central
+19:43:40 PASS list title 
+19:43:48 PASS picking from list tunes 
+19:43:48 [shot] out/17-wild.jpg
+19:43:52 PASS left recalls the previous channel ['2', 'Sport Central', 'Live sport and highlights', 'Sports', '3', 'Wild Planet', '1', 'City News 24']
+19:43:58 [shot] out/18-typed.jpg
+19:44:03 PASS typing 12 goes to channel 12 ['12', 'India Channel 12', 'Test channel 12', 'Movies', '13', 'India Channel 13', '11', 'India Channel 11']
+19:44:15 PASS back closes the list only []
+19:44:15 ===== broken
+19:44:26 [shot] out/19-dead.jpg
+19:44:26 ["Dead Channel isn't working", 'None of its 3 streams would play. The channel may be off the air.', 'Hide channel', 'Try again', 'Press up or down to change channel.']
+19:44:26 PASS dead channel message ["Dead Channel isn't working", 'None of its 3 streams would play. The channel may be off the air.', 'Hide channel', 'Try again', 'Press up or down to change channel.']
+19:44:26 PASS retry focused Try again
+19:44:35 [shot] out/20-second-stream.jpg
+19:44:37 PASS second stream plays []
+19:44:46 [shot] out/21-no-streams.jpg
+19:44:46 PASS no streams message ["No Streams TV isn't working", 'None of your addons has a stream for it right now.', 'Hide channel', 'Try again', 'Press up or down to change channel.']
+19:44:58 [shot] out/22-no-extension.jpg
+19:44:58 PASS address without extension plays []
+19:44:58 --------- beginning of main
+12-28 19:44:17.594  4001  4001 W LiveTvPlayer: Live playback error: ERROR_CODE_IO_BAD_HTTP_STATUS
+12-28 19:44:18.201  4001  4001 W LiveTvPlayer: Live playback error: ERROR_CODE_IO_BAD_HTTP_STATUS
+12-28 19:44:18.842  4001  4001 W LiveTvPlayer: Live playback error: ERROR_CODE_IO_BAD_HTTP_STATUS
+12-28 19:44:26.895  4001  4001 W LiveTvPlayer: Live playback error: ERROR_CODE_IO_BAD_HTTP_STATUS
+12-28 19:44:46.797  4001  4001 W LiveTvPlayer: Live playback error: ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED
+
+19:45:11 PASS hide button reachable Hide channel
+19:45:21 [shot] out/23-after-hide.jpg
+19:45:21 PASS hiding moves on []
+19:45:27 PASS numbers close the gap ['4', 'Second Time Lucky', 'First stream broken, second one works', 'Music', '5', 'No Streams TV', '3', 'Wild Planet']
+19:45:27 ===== options
+19:45:39 [shot] out/24-options.jpg
+19:45:39 ['Second Time Lucky', 'Channel 4', 'Hide channel', 'Try another stream', 'Open in full player', 'Add to favorites'] FOCUS Add to favorites
+19:45:39 PASS hold OK opens options 
+19:45:39 PASS first option focused Add to favorites
+19:45:39 PASS two streams offer another 
+19:45:44 PASS dialog closes 
+19:45:48 [shot] out/25-favorite.jpg
+19:45:48 PASS favorite becomes channel 1 ['1', 'Second Time Lucky', 'First stream broken, second one works', 'Music', '2', 'City News 24', '203', 'USA Channel 74']
+19:45:55 PASS remote still changes channel after the dialog ['2', 'City News 24', 'Headlines around the clock', 'News', '3', 'Sport Central', '1', 'Second Time Lucky']
+19:45:59 ===== back_in_guide
+19:46:05 [shot] out/26-guide-back.jpg
+19:46:05 ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', '1', 'Second Time Lucky', '3', 'Sport Central', '4', 'Wild Planet', '5', 'No Streams TV', '6', 'No Extension TV', '7', 'Pure Shopping', '8', 'India Channel 9', '2', 'City News 24', 'City News 24', 'Headlines around the clock', 'Home', 'Live TV', 'Search', 'Library', 'Calendar', 'Settings'] F 2 | City News 24
+19:46:05 PASS back returns to the guide 
+19:46:05 PASS focus is in the list 2 | City News 24
+19:46:33 PASS guide options 
+19:46:43 [shot] out/27-guide-hidden.jpg
+19:46:43 PASS hidden from guide ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', '1', 'Second Time Lucky', '2', 'City News 24', '3', 'Sport Central', '5', 'No Extension TV', '6', 'Pure Shopping', '7', 'India Channel 9', '8', 'India Channel 10', '4', 'No Streams TV', 'City News 24', 'Headlines around the clock']
+19:46:43 PASS focus goes to the next row 4 | No Streams TV
+19:46:53 [shot] out/28-favorites.jpg
+19:46:53 PASS favorites list ['Live TV', 'Edit channels', 'All', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', 'Favorites', '1', 'Second Time Lucky', 'City News 24', 'Headlines around the clock', 'Home', 'Live TV', 'Search', 'Library']
+19:47:01 PASS favorite can be removed Remove from favorites
+19:47:05 PASS emptying favorites returns to its name Favorites
+19:47:19 ===== edit
+19:47:29 [shot] out/29-edit.jpg
+19:47:29 ['India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'All', 'Edit channels', "Turn off the channels you don't watch.", 'Second Time Lucky', 'Channel 1', 'City News 24', 'Channel 2', 'Sport Central', 'Channel 3', 'Wild Planet', 'Hidden', 'Dead Channel', 'Hidden', 'Home', 'Live TV', 'Search', 'Library', 'Calendar', 'Settings'] F All
+19:47:29 PASS edit opens on All All
+19:47:42 PASS group switch first Show this group | 26 channels
+19:47:43 [shot] out/30-edit-shopping.jpg
+19:47:47 [shot] out/31-edit-shopping-off.jpg
+19:47:47 PASS group marked hidden ['Kids', 'Movies', 'Music', 'News', 'Religious', 'Shopping', 'Hidden', 'Sports', 'Shopping', "Turn off the channels you don't watch.", 'No Extension TV', 'Channel 5', 'Pure Shopping', 'Hidden', 'India Channel 13', 'Hidden', 'India Channel 21', 'Hidden', 'Show this group', '26 channels', 'Home', 'Live TV', 'Search', 'Library', 'Calendar', 'Settings']
+19:47:47 PASS focus stays on the switch Show this group | 26 channels
+19:47:47 PASS a channel in another shown group stays 
+19:47:58 [shot] out/32-edit-exception.jpg
+19:47:58 PASS one channel can be kept Pure Shopping | Channel 6
+19:48:04 [shot] out/33-guide-after-edit.jpg
+19:48:04 PASS back leaves edit 
+19:48:04 PASS hidden group is gone ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', '1', 'Second Time Lucky', '3', 'Sport Central', '4', 'No Streams TV', '5', 'No Extension TV', '6', 'Pure Shopping', '7', 'India Channel 9', '8']
+19:48:04 ===== leave
+19:48:18 PASS stops in the background (281, 281)
+19:48:26 [shot] out/34-returned.jpg
+19:48:26 PASS plays again on return (281, 293)
+19:48:28 [shot] out/35-back-sidebar.jpg
+19:50:14 PASS stops when leaving for Home (293, 293)
+19:50:15 [shot] out/36-home-again.jpg
+19:51:22 [shot] out/37-cold-start.jpg
+19:51:22 ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', '1', 'Second Time Lucky', '3', 'Sport Central', '4', 'No Streams TV', '5', 'No Extension TV', '6', 'Pure Shopping', '7', 'India Channel 9', '8', 'India Channel 10', '2', 'City News 24', 'City News 24', 'Headlines around the clock', 'Home', 'Live TV', 'Search', 'Library', 'Calendar', 'Settings'] F 2 | City News 24
+19:51:22 PASS choices survive a restart ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', '1', 'Second Time Lucky', '3', 'Sport Central', '4', 'No Streams TV', '5', 'No Extension TV', '6', 'Pure Shopping', '7', 'India Channel 9', '8', 'India Channel 10', '2', 'City News 24', 'City News 24', 'Headlines around the clock']
+19:51:22 PASS last channel resumes 
+19:51:22 ===== full_player
+19:51:45 ['Second Time Lucky', 'Channel 1', 'Hide channel', 'Try another stream', 'Open in full player', 'Remove from favorites']
+19:52:07 [shot] out/38-full-player.jpg
+19:52:10 player []
+19:52:20 [shot] out/39-from-player.jpg
+19:52:22 ['Live TV', 'Edit channels', 'All', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', '2', 'City News 24', '3', 'Sport Central', '4', 'No Streams TV', '5', 'No Extension TV']
+19:52:22 ===== modern
+20:00:37 [shot] out/40-modern-setting.jpg
+20:00:41 FAIL modern sidebar switched on 
+20:00:41 [shot] out/41-modern-on.jpg
+20:00:52 [shot] out/42-modern-home.jpg
+20:04:00 FAIL opens from the modern sidebar 
+20:04:09 [shot] out/43-modern-guide.jpg
+20:04:09 ['Live TV', 'Edit channels', 'Favorites', 'India', 'USA', 'Documentary', 'Kids', 'Movies', 'Music', 'News', 'Religious', 'All', '1', 'Second Time Lucky', '2', 'City News 24', '3', 'Sport Central', '4', 'No Streams TV', '5', 'No Extension TV', '6', 'Pure Shopping', '7', 'India Channel 9', '8', 'India Channel 10', 'India Channel 48', 'Test channel 48', 'Home', 'Live TV', 'Search', 'Library', 'Calendar', 'Settings'] F All
+20:04:09 PASS guide under the modern sidebar 
+20:04:27 [shot] out/44-modern-watch.jpg
+20:04:31 PASS watching hides the sidebar []
+20:04:36 PASS back to the guide again 
+20:04:36 PASS no crash 
+20:04:37 68/70 passed; failed: ['modern sidebar switched on', 'opens from the modern sidebar']

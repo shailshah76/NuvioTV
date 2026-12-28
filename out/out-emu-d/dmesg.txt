@@ -1,0 +1,40 @@
+[    5.208302] 8021q: 802.1Q VLAN Support v1.8
+[    5.250621] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    5.251122] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    5.251281] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    5.251345] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    5.251350] cfg80211: failed to load regulatory.db
+[    5.599417] hv_netvsc 7c1e529f-b850-7c1e-529f-b8507c1e529f eth0: Data path switched from VF: enP41495s1
+[    5.628305] mlx5_core a217:00:02.0 mlx5_0: Port: 1 Link DOWN
+[    6.197043] mlx5_core a217:00:02.0 enP41495s1: Link up
+[    6.215219] hv_netvsc 7c1e529f-b850-7c1e-529f-b8507c1e529f eth0: Data path switched to VF: enP41495s1
+[    6.215513] mlx5_core a217:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    8.017704] EXT4-fs (nvme0n1p1): resizing filesystem from 19370235 to 39031035 blocks
+[    9.044546] EXT4-fs (nvme0n1p1): resized filesystem to 39031035
+[    9.098998] ephemeral0: Can't lookup blockdev
+[    9.149976] systemd-fstab-generator[863]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.772448] ephemeral0: Can't lookup blockdev
+[    9.919634] kauditd_printk_skb: 175 callbacks suppressed
+[    9.919639] audit: type=1400 audit(1798486518.416:186): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1112 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.919781] audit: type=1400 audit(1798486518.416:187): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1112 comm="systemd-detect-" capability=38  capname="perfmon"
+[    9.919840] audit: type=1400 audit(1798486518.417:188): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1112 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.927144] audit: type=1400 audit(1798486518.424:189): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1030 comm="apparmor_parser"
+[   10.099815] block nvme0n1: No UUID available providing old NGUID
+[   10.185970] loop0: detected capacity change from 0 to 8
+[   10.252676] NET: Registered PF_QIPCRTR protocol family
+[   10.397632] audit: type=1400 audit(1798486518.894:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1264 comm="apparmor_parser"
+[   10.881561] audit: type=1400 audit(1798486519.378:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1456 comm="apparmor_parser"
+[   11.104298] Initializing XFRM netlink socket
+[   11.153671] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   11.170725] systemd-fstab-generator[1693]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.760320] systemd-fstab-generator[1888]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.023234] systemd-fstab-generator[1965]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.308799] systemd-fstab-generator[2046]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.177666] systemd-fstab-generator[2341]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.461926] Adding 3145724k swap on /swapfile.  Priority:-1 extents:5 across:152854528k SS
+[   48.962417] hv_balloon: Max. dynamic memory size: 16384 MB
+[   53.308968] audit: type=1400 audit(1798486561.804:192): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=4121 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   53.308978] audit: type=1400 audit(1798486561.804:193): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=4121 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   53.421872] audit: type=1400 audit(1798486561.917:194): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=4126 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   53.421881] audit: type=1400 audit(1798486561.917:195): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=4126 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  115.663229] kvm: kvm [4720]: vcpu0, guest rIP: 0xffffffff8978e76d Unhandled WRMSR(0xc0010007) = 0xffff
