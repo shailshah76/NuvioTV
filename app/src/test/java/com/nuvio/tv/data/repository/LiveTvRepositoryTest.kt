@@ -179,6 +179,18 @@ class LiveTvRepositoryTest {
     }
 
     @Test
+    fun `an add-on whose answer cannot be read does not stop the others`() = runTest {
+        val bad = addon("bad", "one")
+        val good = addon("good", "one")
+        every { addons.getInstalledAddons() } returns flowOf(listOf(bad, good))
+        coEvery { streams.getStreamsFromAddon(bad, "tv", "a") } throws IllegalStateException("unreadable")
+        coEvery { streams.getStreamsFromAddon(good, "tv", "a") } returns
+            NetworkResult.Success(listOf(stream("https://ok/a.m3u8")))
+        val channel = LiveChannel("bad", bad.baseUrl, "tv", "a", "a", null, null, emptyList(), emptySet())
+        assertEquals(listOf("https://ok/a.m3u8"), repository(emptyMap()).findStreams(channel).map { it.url })
+    }
+
+    @Test
     fun `no streams anywhere gives an empty list`() = runTest {
         every { addons.getInstalledAddons() } returns flowOf(listOf(addon("own", "one")))
         coEvery { streams.getStreamsFromAddon(any(), any(), any()) } returns NetworkResult.Error("down")
