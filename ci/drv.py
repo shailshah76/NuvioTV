@@ -1,22 +1,31 @@
 import subprocess, time, re, os, xml.etree.ElementTree as ET
 OUT = "out"; os.makedirs(OUT, exist_ok=True); PKG = "com.nuviodebug.com"
-n = [0]; errs = [0]; recovering = [False]; results = []
-def sh(c, t=60):
+n = [0]; errs = [0]; recovering = [False]; slow = [0]; results = []
+def sh(c, t=30):
     try:
         r = subprocess.run(c, shell=True, capture_output=True, text=True, errors="replace", timeout=t)
         if r.returncode and r.stderr.strip() and errs[0] < 40: errs[0] += 1; print("ERR", c[:80], r.stderr.strip()[:300], flush=True); open(f"{OUT}/err.txt", "a").write(c[:80] + " => " + r.stderr[:300] + "\n")
         if ("device offline" in r.stderr or "no devices" in r.stderr or "error: closed" in r.stderr) and not recovering[0]:
             recovering[0] = True
             for i in range(12):
-                subprocess.run("adb reconnect offline; sleep 3; [ $((%d %% 4)) = 3 ] && (adb kill-server; adb start-server); sleep 3" % i, shell=True, capture_output=True)
-                if subprocess.run("adb shell echo up", shell=True, capture_output=True, text=True, timeout=20).stdout.strip() == "up": break
+                quiet = dict(shell=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                for c2 in ["adb reconnect offline"] + (["adb kill-server", "adb start-server"] if i % 4 == 3 else []):
+                    try: subprocess.run(c2, timeout=20, **quiet)
+                    except subprocess.TimeoutExpired: pass
+                time.sleep(5)
+                try: up = subprocess.run("adb shell echo up", shell=True, capture_output=True, text=True, timeout=20).stdout.strip() == "up"
+                except subprocess.TimeoutExpired: up = False
+                if up: break
             else:
                 open(f"{OUT}/abort", "w").write("offline"); print("device lost", flush=True); os._exit(3)
             recovering[0] = False; print("reconnected", flush=True)
-            return subprocess.run(c, shell=True, capture_output=True, text=True, errors="replace", timeout=t).stdout
+            return sh(c, t)
         return r.stdout
-    except subprocess.TimeoutExpired: return ""
-def adb(c, t=60): return sh("adb " + c, t)
+    except subprocess.TimeoutExpired:
+        slow[0] += 1
+        if slow[0] > 6: open(f"{OUT}/abort", "w").write("hung"); print("device hung", flush=True); os._exit(3)
+        return ""
+def adb(c, t=30): return sh("adb " + c, t)
 def key(*ks, gap=0.35):
     for k in ks: adb(f"shell input keyevent {k}"); time.sleep(gap)
 U, D, L, R, OK, BACK, MENU = "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT", "DPAD_CENTER", "BACK", "MENU"
