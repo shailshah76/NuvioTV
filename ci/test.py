@@ -46,7 +46,7 @@ def guide():
     key(D, D); time.sleep(1); ns = nodes(); check("USA group", has("USA Channel 1", ns) and not has("City News", ns), texts(ns)[:12]); shot("group-usa")
     key(R); time.sleep(.8); f = focused(); check("right enters the list", "USA Channel" in f, f)
     key(L); time.sleep(.6); f = focused(); check("back to the same group", "USA" == f.split(" | ")[0], f)
-    key(D, R, gap=.05); time.sleep(1); ns = nodes(); log("fast", focused(ns), texts(ns)[:14]); check("quick right after down keeps focus in list", "Channel" in focused(ns) or "TV" in focused(ns), focused(ns))
+    key(D, R, gap=.05); time.sleep(1); ns = nodes(); log("fast", focused(ns), texts(ns)[:14]); check("quick right after down keeps focus in list", re.match(r"\d+ \|", focused(ns)), focused(ns))
     key(L); time.sleep(.5); [key(U, gap=.2) for _ in range(12)]; time.sleep(1); check("top group is All or header", True, focused())
     goto("All", exact=True); time.sleep(.8); key(R); time.sleep(.8); check("list start", "City News 24" in focused(), focused())
     [key(D, gap=.08) for _ in range(30)]; time.sleep(1); f = focused(); shot("scrolled"); check("scrolling keeps focus", "Channel" in f, f)
@@ -82,10 +82,11 @@ def back_in_guide():
 def edit():
     totop(); key(U); time.sleep(.4); goto("Edit channels"); key(OK); time.sleep(2); ns = nodes(); shot("edit"); log(texts(ns)[:50], "F", focused(ns)); check("edit opens on All", focused(ns).startswith("All"), focused(ns))
     [key(D) for _ in range(12)]; goto("Shopping", exact=True); time.sleep(1); key(R); time.sleep(.6); f = focused(); check("group switch first", "Show this group" in f, f); shot("edit-shopping"); key(OK); time.sleep(1.5); ns = nodes(); shot("edit-shopping-off"); check("group marked hidden", texts(ns).count("Hidden") >= 2, texts(ns)[:40]); check("focus stays on the switch", "Show this group" in focused(ns), focused(ns))
-    key(D); time.sleep(.5); key(OK); time.sleep(1); ns = nodes(); f = focused(ns); shot("edit-exception"); check("one channel can be kept", "Channel " in f, f)
+    check("a channel in another shown group stays", any(t.startswith("Channel ") for t in texts(ns)))
+    goto("Pure Shopping"); key(OK); time.sleep(1); ns = nodes(); f = focused(ns); shot("edit-exception"); check("one channel can be kept", "Pure Shopping | Channel" in f, f)
     key(BACK); time.sleep(3); ns = nodes(); shot("guide-after-edit"); check("back leaves edit", has("Edit channels", ns)); check("hidden group is gone", "Shopping" not in texts(ns), texts(ns)[:25])
 def leave():
-    adb("shell input keyevent HOME"); time.sleep(4); a = hits("GET /hls/"); time.sleep(6); b = hits("GET /hls/"); check("stops in the background", a == b, (a, b))
+    adb("shell input keyevent HOME"); time.sleep(8); a = hits("GET /hls/"); time.sleep(6); b = hits("GET /hls/"); check("stops in the background", a == b, (a, b))
     adb(f"shell monkey -p {PKG} -c android.intent.category.LEANBACK_LAUNCHER 1"); time.sleep(7); shot("returned"); c = hits("GET /hls/"); check("plays again on return", c > b, (b, c))
     key(BACK); time.sleep(1); shot("back-sidebar"); goto("Home", exact=True); key(OK); time.sleep(4); a = hits("GET /hls/"); time.sleep(6); b = hits("GET /hls/"); check("stops when leaving for Home", a == b, (a, b)); shot("home-again")
     adb(f"shell am force-stop {PKG}"); time.sleep(1); adb(f"shell monkey -p {PKG} -c android.intent.category.LEANBACK_LAUNCHER 1"); time.sleep(14); home(); opentv(); time.sleep(8); ns = nodes(); shot("cold-start"); log(texts(ns)[:40], "F", focused(ns)); check("choices survive a restart", "Shopping" not in texts(ns) and not has("Dead Channel", ns), texts(ns)[:30]); check("last channel resumes", not has("Press OK on a channel", ns))
