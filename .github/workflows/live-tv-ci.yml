@@ -44,18 +44,37 @@ jobs:
           mkdir -p out srv; sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick fonts-dejavu-core python3-pil > /dev/null
           bash ci/media.sh $PWD/srv; (python3 ci/fake_addon.py $PWD/srv > out/server.txt 2>&1 &) ; sleep 12; curl -s localhost:7000/hls/1/index.m3u8 | head -5
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      - id: one
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: android-tv
           arch: x86
           profile: tv_1080p
+          cores: 3
+          emulator-boot-timeout: 900
           ram-size: 4096M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           script: |
             adb devices -l; adb shell getprop ro.build.version.sdk; free -m | tee out/mem.txt
-            adb install -g apk/app-full-universal-debug.apk && (timeout 2400 python3 ci/test.py 2>&1 | tee out/console.txt); adb devices -l > out/dev.txt 2>&1; ps aux | grep -c qemu >> out/dev.txt; sudo dmesg | tail -30 > out/dmesg.txt
+            sleep 45; adb install -g apk/app-full-universal-debug.apk && (timeout 1500 python3 ci/test.py 2>&1 | tee out/console.txt); adb devices -l > out/dev.txt 2>&1; ps aux | grep -c qemu >> out/dev.txt; sudo dmesg | tail -30 > out/dmesg.txt
+      - if: hashFiles('out/abort') != '' || steps.one.outcome == 'failure'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          cores: 3
+          emulator-boot-timeout: 900
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          script: |
+            adb devices -l; adb shell getprop ro.build.version.sdk; free -m | tee out/mem.txt
+            rm -rf out/*.png out/*.jpg out/abort out/log.txt; sleep 60; adb install -g apk/app-full-universal-debug.apk && (timeout 1500 python3 ci/test.py 2>&1 | tee out/console.txt); adb devices -l > out/dev.txt 2>&1; ps aux | grep -c qemu >> out/dev.txt; sudo dmesg | tail -30 > out/dmesg.txt
       - name: Save results
         if: always()
         run: |

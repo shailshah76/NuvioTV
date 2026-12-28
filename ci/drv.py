@@ -1,10 +1,19 @@
 import subprocess, time, re, os, xml.etree.ElementTree as ET
 OUT = "out"; os.makedirs(OUT, exist_ok=True); PKG = "com.nuviodebug.com"
-n = [0]; errs = [0]; results = []
+n = [0]; errs = [0]; recovering = [False]; results = []
 def sh(c, t=60):
     try:
         r = subprocess.run(c, shell=True, capture_output=True, text=True, errors="replace", timeout=t)
         if r.returncode and r.stderr.strip() and errs[0] < 40: errs[0] += 1; print("ERR", c[:80], r.stderr.strip()[:300], flush=True); open(f"{OUT}/err.txt", "a").write(c[:80] + " => " + r.stderr[:300] + "\n")
+        if ("device offline" in r.stderr or "no devices" in r.stderr or "error: closed" in r.stderr) and not recovering[0]:
+            recovering[0] = True
+            for i in range(12):
+                subprocess.run("adb reconnect offline; sleep 3; [ $((%d %% 4)) = 3 ] && (adb kill-server; adb start-server); sleep 3" % i, shell=True, capture_output=True)
+                if subprocess.run("adb shell echo up", shell=True, capture_output=True, text=True, timeout=20).stdout.strip() == "up": break
+            else:
+                open(f"{OUT}/abort", "w").write("offline"); print("device lost", flush=True); os._exit(3)
+            recovering[0] = False; print("reconnected", flush=True)
+            return subprocess.run(c, shell=True, capture_output=True, text=True, errors="replace", timeout=t).stdout
         return r.stdout
     except subprocess.TimeoutExpired: return ""
 def adb(c, t=60): return sh("adb " + c, t)
