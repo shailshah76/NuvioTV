@@ -53,7 +53,9 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
-          script: adb install -g apk/app-full-universal-debug.apk && timeout 2400 python3 ci/test.py
+          script: |
+            adb devices -l; adb shell getprop ro.build.version.sdk; free -m | tee out/mem.txt
+            adb install -g apk/app-full-universal-debug.apk && (timeout 2400 python3 ci/test.py 2>&1 | tee out/console.txt); adb devices -l > out/dev.txt 2>&1; ps aux | grep -c qemu >> out/dev.txt; sudo dmesg | tail -30 > out/dmesg.txt
       - name: Save results
         if: always()
         run: |

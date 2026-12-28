@@ -1,8 +1,11 @@
 import subprocess, time, re, os, xml.etree.ElementTree as ET
 OUT = "out"; os.makedirs(OUT, exist_ok=True); PKG = "com.nuviodebug.com"
-n = [0]; results = []
+n = [0]; errs = [0]; results = []
 def sh(c, t=60):
-    try: return subprocess.run(c, shell=True, capture_output=True, text=True, timeout=t).stdout
+    try:
+        r = subprocess.run(c, shell=True, capture_output=True, text=True, errors="replace", timeout=t)
+        if r.returncode and r.stderr.strip() and errs[0] < 40: errs[0] += 1; print("ERR", c[:80], r.stderr.strip()[:300], flush=True); open(f"{OUT}/err.txt", "a").write(c[:80] + " => " + r.stderr[:300] + "\n")
+        return r.stdout
     except subprocess.TimeoutExpired: return ""
 def adb(c, t=60): return sh("adb " + c, t)
 def key(*ks, gap=0.35):
@@ -11,7 +14,7 @@ U, D, L, R, OK, BACK, MENU = "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT", 
 def hold(k): adb(f"shell input keyevent --longpress {k}"); time.sleep(0.8)
 def shot(name):
     n[0] += 1; p = f"{OUT}/{n[0]:02d}-{name}"
-    sh(f"adb exec-out screencap -p > {p}.png && convert {p}.png -resize 960x -quality 80 {p}.jpg && rm {p}.png")
+    sh(f"adb exec-out screencap -p > {p}.png ; python3 -c \"from PIL import Image; i=Image.open('{p}.png').convert('RGB'); i.thumbnail((960,540)); i.save('{p}.jpg', quality=82)\" && rm {p}.png")
     log(f"[shot] {p}.jpg")
 def log(*a):
     s = time.strftime("%H:%M:%S ") + " ".join(map(str, a)); print(s, flush=True); open(f"{OUT}/log.txt", "a").write(s + "\n")
