@@ -132,7 +132,8 @@ fun LiveTvWatchScreen(
                 native.channelDigit()?.let { digit ->
                     if (isDown && native.repeatCount == 0) {
                         listOpen = false
-                        viewModel.typeDigit(digit)
+                        // Typing the number of the channel already on shows its banner.
+                        viewModel.typeDigit(digit, onTuned = { bannerRequests++ })
                     }
                     return@onPreviewKeyEvent true
                 }
