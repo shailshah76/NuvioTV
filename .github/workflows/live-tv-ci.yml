@@ -101,7 +101,7 @@ jobs:
         run: tail -c 200000 out/server.txt > out/s.txt; mv out/s.txt out/server.txt
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: out-emu-${{ matrix.copy }}, path: out, retention-days: 1 }
+        with: { name: "out-emu-${{ matrix.copy }}", path: out, retention-days: 1 }
   save:
     needs: [build, unit, emu]
     if: always() && !cancelled()
@@ -109,7 +109,7 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
-        with: { pattern: out-*, path: r/out }
+        with: { pattern: "out-*", path: r/out }
       - run: |
           cd r; git init -q -b ci-results; git config user.name ci; git config user.email ci@localhost
           echo "${{ github.sha }} build=${{ needs.build.result }} unit=${{ needs.unit.result }} emu=${{ needs.emu.result }}" > status.txt; git add -A; git commit -q -m "Run ${{ github.run_number }}"
