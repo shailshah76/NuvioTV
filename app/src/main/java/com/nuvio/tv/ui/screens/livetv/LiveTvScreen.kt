@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,6 +75,7 @@ import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.isRtlLayout
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val GROUP_FOCUS_SELECT_DELAY_MS = 150L
 
@@ -117,7 +119,8 @@ private fun LiveTvGuide(
     val typedNumber by viewModel.typedNumber.collectAsStateWithLifecycle()
     val listFocus = remember { ChannelListFocus() }
     val listRequester = remember { FocusRequester() }
-    val groupsRequester = remember { FocusRequester() }
+    val selectedGroupRequester = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
     val headerRequester = remember { FocusRequester() }
     var optionsFor by remember { mutableStateOf<Pair<LineupChannel, Int>?>(null) }
     // Until the viewer presses something, focus follows the channels as they arrive.
@@ -197,6 +200,7 @@ private fun LiveTvGuide(
             GroupColumn(
                 groups = uiState.groups,
                 selectedGroupId = uiState.selectedGroupId,
+                selectedRequester = selectedGroupRequester,
                 onSelect = viewModel::selectGroup,
                 onEnter = { groupId ->
                     viewModel.selectGroup(groupId)
@@ -205,7 +209,7 @@ private fun LiveTvGuide(
                         listFocus.target = ChannelListFocus.Target.Channel(current?.key, groupId)
                     }
                 },
-                modifier = Modifier.width(172.dp).fillMaxHeight().focusRequester(groupsRequester)
+                modifier = Modifier.width(172.dp).fillMaxHeight()
             )
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -268,7 +272,16 @@ private fun LiveTvGuide(
     LaunchedEffect(uiState.channels.isEmpty()) {
         if (uiState.channels.isEmpty() && listFocus.target is ChannelListFocus.Target.Replacing) {
             listFocus.target = null
-            groupsRequester.requestFocusAfterFrames()
+            val groupId = uiState.selectedGroupId
+            // The system may first hand focus to the top group, which then selects itself, so this
+            // outlives the effect and asks again until things have settled.
+            scope.launch {
+                repeat(3) {
+                    viewModel.selectGroup(groupId)
+                    selectedGroupRequester.requestFocusAfterFrames()
+                    delay(GROUP_FOCUS_SELECT_DELAY_MS)
+                }
+            }
         }
     }
 }
@@ -305,11 +318,11 @@ internal fun LiveTvGroup.label(): String = when (kind) {
 private fun GroupColumn(
     groups: List<LiveTvGroup>,
     selectedGroupId: String,
+    selectedRequester: FocusRequester,
     onSelect: (String) -> Unit,
     onEnter: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val selectedRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val enterKey = if (isRtlLayout()) AndroidKeyEvent.KEYCODE_DPAD_LEFT else AndroidKeyEvent.KEYCODE_DPAD_RIGHT
 
