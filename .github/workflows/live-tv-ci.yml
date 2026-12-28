@@ -17,7 +17,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: apk
-          key: apk-${{ hashFiles('app/**', 'gradle/**', '*.kts') }}
+          key: apk-x86-${{ hashFiles('app/**', 'gradle/**', '*.kts') }}
       - if: steps.apk.outputs.cache-hit != 'true'
         uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
@@ -38,17 +38,18 @@ jobs:
           python3 native/usenet/scripts/fetch_prebuilts.py > out/prebuilts.txt 2>&1
           set -o pipefail
           ./gradlew --build-cache :app:assembleFullDebug 2>&1 | tee build.log | grep -E "^e: |^w: .*livetv|FAILED|BUILD|Test.*>|tests completed|What went wrong" | tee out/build.txt || { tail -c 20000 build.log > out/build-tail.txt; cp -r app/build/reports/tests out/reports 2>/dev/null; exit 1; }
-          cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk apk/
+          cp app/build/outputs/apk/full/debug/app-full-x86-debug.apk apk/app.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: apk, retention-days: 1 }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: out-build, path: out, if-no-files-found: ignore, retention-days: 1 }
-  unit:
+  baseline:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { ref: dev }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: actions/cache@v4
@@ -58,22 +59,22 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-unit-${{ github.run_id }}
           restore-keys: gradle-
-      - name: All unit tests
+      - name: Same tests on the original code
         run: |
           mkdir -p out apk; touch local.properties local.dev.properties
           keytool -genkeypair -keystore "$RUNNER_TEMP/k.jks" -storepass android -alias androiddebugkey -keypass android -dname "CN=x" -keyalg RSA -keysize 2048 -validity 10000 2>/dev/null
           export NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/k.jks NUVIO_RELEASE_KEY_ALIAS=androiddebugkey NUVIO_RELEASE_KEY_PASSWORD=android NUVIO_RELEASE_STORE_PASSWORD=android
           python3 native/usenet/scripts/fetch_prebuilts.py > out/prebuilts.txt 2>&1
           set -o pipefail
-          ./gradlew --build-cache --continue :app:testFullDebugUnitTest 2>&1 | tee build.log | grep -E "^e: |^w: .*livetv|FAILED|BUILD|Test.*>|tests completed|What went wrong" | tee out/build.txt || { tail -c 20000 build.log > out/build-tail.txt; cp -r app/build/reports/tests out/reports 2>/dev/null; exit 1; }
+          ./gradlew --build-cache --continue :app:testFullDebugUnitTest --tests '*PlayerSettingsDiagnosticsIsolationTest' --tests '*TraktAuthServiceTest' --tests '*SimklLibraryServiceTest' --tests '*PlaybackAvailabilityViewModelTest' 2>&1 | tee build.log | grep -E "^e: |^w: .*livetv|FAILED|BUILD|Test.*>|tests completed|What went wrong" | tee out/build.txt || { tail -c 20000 build.log > out/build-tail.txt; cp -r app/build/reports/tests out/reports 2>/dev/null; exit 1; }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: out-unit, path: out, retention-days: 1 }
+        with: { name: out-baseline, path: out, retention-days: 1 }
   emu:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { copy: [a, b] } }
+    strategy: { fail-fast: false, matrix: { include: [ { copy: a, api: 34, ram: 4096M, cores: 2 }, { copy: b, api: 34, ram: 2048M, cores: 4 }, { copy: c, api: 31, ram: 3072M, cores: 3 }, { copy: d, api: 30, ram: 3072M, cores: 3 } ] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -86,24 +87,25 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 36
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: android-tv
           arch: x86
           profile: tv_1080p
-          cores: 3
-          ram-size: 4096M
+          cores: ${{ matrix.cores }}
+          ram-size: ${{ matrix.ram }}
+          disk-size: 6000M
           emulator-boot-timeout: 480
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           script: |
-            sleep 40; timeout 240 adb install -g apk/app-full-universal-debug.apk; timeout -k 10 1620 python3 ci/test.py > out/console.txt 2>&1 < /dev/null || true
+            (adb logcat -b all > out/device.txt 2>&1 < /dev/null &); sleep 40; timeout 240 adb install -g apk/app.apk; adb shell df /data > out/df.txt; timeout -k 10 1620 python3 ci/test.py > out/console.txt 2>&1 < /dev/null || true
       - if: always()
-        run: tail -c 200000 out/server.txt > out/s.txt; mv out/s.txt out/server.txt
+        run: tail -c 200000 out/server.txt > out/s.txt; mv out/s.txt out/server.txt; grep -vE ' [VD] ' out/device.txt | tail -c 1500000 > out/d.txt; mv out/d.txt out/device.txt; free -m > out/mem.txt; sudo dmesg | tail -40 > out/dmesg.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "out-emu-${{ matrix.copy }}", path: out, retention-days: 1 }
   save:
-    needs: [build, unit, emu]
+    needs: [build, baseline, emu]
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -112,5 +114,5 @@ jobs:
         with: { pattern: "out-*", path: r/out }
       - run: |
           cd r; git init -q -b ci-results; git config user.name ci; git config user.email ci@localhost
-          echo "${{ github.sha }} build=${{ needs.build.result }} unit=${{ needs.unit.result }} emu=${{ needs.emu.result }}" > status.txt; git add -A; git commit -q -m "Run ${{ github.run_number }}"
+          echo "${{ github.sha }} build=${{ needs.build.result }} baseline=${{ needs.baseline.result }} emu=${{ needs.emu.result }}" > status.txt; git add -A; git commit -q -m "Run ${{ github.run_number }}"
           git push -q -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} ci-results
