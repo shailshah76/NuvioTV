@@ -48,6 +48,8 @@ import com.nuvio.tv.ui.screens.addon.AddonManagerScreen
 import com.nuvio.tv.ui.screens.addon.CatalogOrderScreen
 import com.nuvio.tv.ui.screens.calendar.CalendarScreen
 import com.nuvio.tv.ui.screens.library.LibraryScreen
+import com.nuvio.tv.ui.screens.livetv.LiveTvScreen
+import com.nuvio.tv.ui.screens.livetv.LiveTvWatchScreen
 import com.nuvio.tv.ui.screens.player.PlayerExitReason
 import com.nuvio.tv.ui.screens.player.PlayerScreen
 import com.nuvio.tv.ui.screens.player.PostPlayRecommendation
@@ -1391,6 +1393,47 @@ private fun PlaybackNavHost(
                             itemId = info.contentId,
                             itemType = info.contentType,
                             entryEpisodeFocus = DetailEntryEpisodeFocus(info.videoId, info.season, info.episode)
+                        )
+                    )
+                }
+            )
+        }
+
+        rootComposable(Screen.LiveTv.route) {
+            LiveTvScreen(
+                showBuiltInHeader = !hideBuiltInHeaders,
+                onWatch = {
+                    navController.navigate(Screen.LiveTvWatch.route) { launchSingleTop = true }
+                }
+            )
+        }
+
+        composable(Screen.LiveTvWatch.route) { backStackEntry ->
+            // Shares the guide's view model, so the picture carries over between the two.
+            val guideEntry = androidx.compose.runtime.remember(backStackEntry) {
+                runCatching { navController.getBackStackEntry(Screen.LiveTv.route) }.getOrNull()
+            }
+            if (guideEntry == null) {
+                androidx.compose.runtime.LaunchedEffect(Unit) { navController.popBackStack() }
+                return@composable
+            }
+            LiveTvWatchScreen(
+                viewModel = androidx.hilt.navigation.compose.hiltViewModel(guideEntry),
+                onBackPress = { navController.popBackStack() },
+                onOpenPlayer = { channel, stream ->
+                    navController.navigate(
+                        Screen.Player.createRoute(
+                            streamUrl = stream.url,
+                            title = channel.name,
+                            headers = stream.headers.takeIf { it.isNotEmpty() },
+                            // The type the player itself treats as live; "tv" means a series to it.
+                            contentType = "channel",
+                            contentName = channel.name,
+                            logo = channel.logo,
+                            filename = stream.filename,
+                            addonName = stream.addonName,
+                            streamType = stream.declaredType,
+                            clearKeys = stream.clearKeys
                         )
                     )
                 }
