@@ -11,10 +11,13 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import com.nuvio.tv.data.repository.LiveStream
 import com.nuvio.tv.ui.screens.player.ClearKeyDrmSessionManager
 import com.nuvio.tv.ui.screens.player.PlayerMediaSourceFactory
@@ -69,6 +72,7 @@ internal class LiveTvPlayer(
     private var streams: List<LiveStream> = emptyList()
     private var attempts: List<LiveAttempt> = emptyList()
     private var attemptIndex = 0
+    @Volatile
     private var hasPlayed = false
     private var restarts = 0
     private var playingSinceMs = 0L
@@ -160,11 +164,20 @@ internal class LiveTvPlayer(
         val dataSourceFactory = PlayerPlaybackNetworking.createHttpDataSourceFactory(request.headers)
         val item = MediaItem.Builder().setUri(request.url).apply { mimeType?.let(::setMimeType) }.build()
         return DefaultMediaSourceFactory(dataSourceFactory).apply {
+            setLoadErrorHandlingPolicy(loadErrorPolicy)
             stream.clearKeys?.let { keys ->
                 val drm = ClearKeyDrmSessionManager(keys)
                 setDrmSessionManagerProvider { drm }
             }
         }.createMediaSource(item)
+    }
+
+    /** Asking again for an address the server refuses only delays trying the channel's next stream. */
+    private val loadErrorPolicy = object : DefaultLoadErrorHandlingPolicy() {
+        override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+            val status = (loadErrorInfo.exception as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+            return if (!hasPlayed && status != null && status in 400..499) C.TIME_UNSET else super.getRetryDelayMsFor(loadErrorInfo)
+        }
     }
 
     private fun createPlayer(): ExoPlayer =
