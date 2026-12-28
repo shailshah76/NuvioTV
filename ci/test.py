@@ -92,8 +92,12 @@ def leave():
     adb(f"shell am force-stop {PKG}"); time.sleep(1); adb(f"shell monkey -p {PKG} -c android.intent.category.LEANBACK_LAUNCHER 1"); time.sleep(14); home(); opentv(); time.sleep(8); ns = nodes(); shot("cold-start"); log(texts(ns)[:40], "F", focused(ns)); check("choices survive a restart", "Shopping" not in texts(ns) and not has("Dead Channel", ns), texts(ns)[:30]); check("last channel resumes", not has("Press OK on a channel", ns))
 def full_player():
     totop(); key(OK); time.sleep(6); hold(OK); time.sleep(1); log(texts()); goto("Open in full player"); key(OK); time.sleep(10); shot("full-player"); ns = nodes(); log("player", texts(ns)); key(BACK); time.sleep(1); key(BACK) if not has("Edit channels") else None; time.sleep(5); shot("from-player"); log(texts()[:20])
+def modern():
+    home(); goto("Settings", exact=True); key(OK); time.sleep(2); goto("Layout"); key(OK); time.sleep(1); goto("Sidebar & Navigation", 60); key(OK); time.sleep(1); ok = goto("Modern Sidebar", 30); shot("modern-setting"); key(OK); time.sleep(3)
+    check("modern sidebar switched on", ok); shot("modern-on"); home(); shot("modern-home"); check("opens from the modern sidebar", opentv()); time.sleep(6); ns = nodes(); shot("modern-guide"); log(texts(ns)[:40], "F", focused(ns)); check("guide under the modern sidebar", has("Edit channels", ns)); totop(); key(OK); time.sleep(5); shot("modern-watch"); check("watching hides the sidebar", not has("Settings"), texts())
+    key(BACK); time.sleep(2); check("back to the guide again", has("Edit channels"))
 try:
     setup(); key(BACK); time.sleep(1); shot("sidebar"); install()
-    for f in (guide, watch, broken, options, back_in_guide, edit, leave, full_player): run(f.__name__, f)
+    for f in (guide, watch, broken, options, back_in_guide, edit, leave, full_player, modern): run(f.__name__, f)
 except Exception: log(traceback.format_exc()); shot("exception")
 finish()
