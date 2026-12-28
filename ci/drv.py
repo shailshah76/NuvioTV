@@ -74,7 +74,7 @@ def totop():
         if "1" in f: return True
         for _ in range(12): key(U, gap=.05)
         if isf("Edit channels"): key(D); 
-        if not re.match(r"\\d+$", focused().split(" | ")[0]): key(R)
+        if not re.match(r"\d+$", focused().split(" | ")[0]): key(R)
     return False
 def check(name, ok, info=""):
     results.append((name, bool(ok))); log("PASS" if ok else "FAIL", name, info)
