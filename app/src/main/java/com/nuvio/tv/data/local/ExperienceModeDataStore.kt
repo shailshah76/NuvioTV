@@ -8,6 +8,7 @@ import com.nuvio.tv.domain.model.ExperienceMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,11 +34,8 @@ class ExperienceModeDataStore @Inject constructor(
             factory.get(pid, FEATURE).data.map { prefs -> extract(prefs) }
         }
 
-    val mode: Flow<ExperienceMode?> = profileFlow { prefs ->
-        prefs[modeKey]?.let { value ->
-            runCatching { ExperienceMode.valueOf(value) }.getOrNull()
-        }
-    }
+    /** This build has one mode with everything in it, whatever an account's other devices chose. */
+    val mode: Flow<ExperienceMode?> = flowOf(ExperienceMode.ADVANCED)
 
     val addonSetupSkipped: Flow<Boolean> = profileFlow { prefs ->
         prefs[addonSetupSkippedKey] ?: false

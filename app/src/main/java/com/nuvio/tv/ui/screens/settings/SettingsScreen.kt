@@ -951,8 +951,7 @@ private fun SettingsDetailPane(
                     contentFocusRequesters[SettingsCategory.ADVANCED]
                 } else {
                     null
-                },
-                experienceModeViewModel = experienceModeViewModel
+                }
             )
         }
         SettingsCategory.INTEGRATION -> IntegrationSettingsContent(
